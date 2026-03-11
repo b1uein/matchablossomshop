@@ -1,0 +1,28 @@
+import sqlite3
+
+DB_NAME = "matcha.db"
+EMAIL   = "jug@gmail.com"      # <-- แก้ตรงนี้
+USERNAME = "j"  # <-- ถ้าจะใช้ username แทน email ให้ปลดคอมเมนต์และแก้ชื่อ
+
+conn = sqlite3.connect(DB_NAME)
+c = conn.cursor()
+
+# เผื่อ DB เก่ายังไม่มีคอลัมน์ role
+try:
+    c.execute("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")
+    conn.commit()
+except Exception:
+    pass
+
+# ตั้งสิทธิ์เป็น admin (เลือกใช้ email หรือ username อย่างใดอย่างหนึ่ง)
+c.execute("UPDATE users SET role='admin' WHERE email=?", (EMAIL,))
+# c.execute("UPDATE users SET role='admin' WHERE username=?", (USERNAME,))
+
+conn.commit()
+
+# ตรวจสอบผล
+for row in c.execute("SELECT id, username, email, COALESCE(role,'user') FROM users"):
+    print(row)
+
+conn.close()
+print("Done.")
